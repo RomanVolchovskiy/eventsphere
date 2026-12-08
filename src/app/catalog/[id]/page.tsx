@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -24,6 +25,33 @@ const tagsByCategory: Record<string, string[]> = {
   PHOTO_VIDEO: ["Фотозйомка", "Відеозйомка", "360°"],
   DECOR: ["Квіти", "Декор", "Оформлення"],
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const v = await getDb().vendor.findUnique({
+      where: { id },
+      select: { businessName: true, category: true, city: true, description: true, photos: true, ...DEMO_OWNER_SELECT },
+    });
+    if (!v) return { title: "Виконавця не знайдено" };
+    const label = CATEGORY_LABELS[v.category] ?? "Виконавець";
+    const title = `${v.businessName} — ${label}, ${v.city}`;
+    const description = (v.description ?? `${label} у місті ${v.city} на ЄСвято.`).slice(0, 160);
+    return {
+      title,
+      description,
+      // Демо-профілі не мають потрапляти в пошук.
+      robots: isDemoVendor(v) ? { index: false } : undefined,
+      openGraph: { title, description, images: v.photos[0] ? [v.photos[0]] : undefined },
+    };
+  } catch {
+    return { title: "Виконавець" };
+  }
+}
 
 export default async function VendorPage({
   params,

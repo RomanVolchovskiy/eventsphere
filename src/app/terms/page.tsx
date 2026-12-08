@@ -4,7 +4,7 @@ import LegalDocument, { type LegalSection } from "@/components/LegalDocument";
 import { LEGAL, operatorLine } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Угода користувача — ЄСвято",
+  title: "Угода користувача",
   description: "Умови користування платформою ЄСвято для гостей і виконавців.",
 };
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -12,6 +13,11 @@ import {
 } from "lucide-react";
 import { TimelineSection, type TaskItem } from "./TimelineSection";
 import { GuestsSection, type GuestItem } from "./GuestsSection";
+
+export const metadata: Metadata = {
+  title: "Планувальник свята",
+  robots: { index: false },
+};
 
 export const dynamic = "force-dynamic";
 

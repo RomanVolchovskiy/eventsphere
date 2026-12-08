@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   TrendingUp,
@@ -12,6 +13,12 @@ import {
   Zap,
   Crown,
 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Для виконавців",
+  description:
+    "Розмістіть свої послуги на ЄСвято й отримуйте заявки від клієнтів.",
+};
 
 const plans = [
   {

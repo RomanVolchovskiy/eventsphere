@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { XCircle, ArrowLeft, RotateCcw } from "lucide-react";
 import { getDb } from "@/lib/db";
+
+export const metadata: Metadata = {
+  title: "Оплату скасовано",
+  robots: { index: false },
+};
 
 export default async function PaymentCancelPage({
   searchParams,

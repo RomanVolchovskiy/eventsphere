@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, ArrowRight, Calendar, ExternalLink } from "lucide-react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { addToGoogleCalendarUrl } from "@/lib/google-calendar";
+
+export const metadata: Metadata = {
+  title: "Бронювання",
+  robots: { index: false },
+};
 
 export default async function PaymentSuccessPage({
   searchParams,

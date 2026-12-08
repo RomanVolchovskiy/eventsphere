@@ -3,7 +3,7 @@ import LegalDocument, { type LegalSection } from "@/components/LegalDocument";
 import { LEGAL, operatorLine } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Політика конфіденційності — ЄСвято",
+  title: "Політика конфіденційності",
   description: "Які персональні дані збирає ЄСвято, навіщо, де вони зберігаються і як їх видалити.",
 };
 

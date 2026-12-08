@@ -32,14 +32,26 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 import Navbar from "@/components/Navbar";
+import { siteUrl } from "@/lib/site";
 import Footer from "@/components/Footer";
 import Providers from "@/components/Providers";
 import PWAInstall from "@/components/PWAInstall";
 
+const DESCRIPTION =
+  "Платформа святкування 2026. Маркетплейс святкових послуг, AI Smart Match, конструктор події та жива мапа свят України.";
+
 export const metadata: Metadata = {
-  title: "ЄСвято — Хай святкують всі",
-  description:
-    "Платформа святкування 2026. Маркетплейс святкових послуг, AI Smart Match, конструктор події та жива мапа свят України.",
+  metadataBase: new URL(siteUrl()),
+  // Сторінки задають свою назву, а «— ЄСвято» додається само.
+  title: { default: "ЄСвято — Хай святкують всі", template: "%s — ЄСвято" },
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "uk_UA",
+    siteName: "ЄСвято",
+    title: "ЄСвято — Хай святкують всі",
+    description: DESCRIPTION,
+  },
   keywords: "весілля, корпоратив, бронювання, організація заходів, ЄСвято",
   appleWebApp: {
     capable: true,

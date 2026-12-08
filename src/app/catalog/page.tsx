@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   MapPin,
@@ -12,6 +13,12 @@ import {
 } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { DEMO_OWNER_SELECT, isDemoVendor, neutralizeDemo } from "@/lib/demo";
+
+export const metadata: Metadata = {
+  title: "Виконавці для свята",
+  description:
+    "Зали, ведучі, кейтеринг, фото й відео, декор — оберіть виконавців для весілля, дня народження чи корпоративу.",
+};
 
 // `id` — значення для ?cat=…, `enum` — відповідник у EventCategory (prisma/schema.prisma)
 const categories = [

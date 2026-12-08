@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock, ArrowRight, Star, MapPin, Phone } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "На щодень",
+  description:
+    "Заклади й послуги на кожен день.",
+};
 
 const quickServices = [
   { emoji: "🍽️", label: "Столик у ресторані", desc: "Бронювання за 2 хвилини", href: "#restaurants", count: "48 ресторанів" },
