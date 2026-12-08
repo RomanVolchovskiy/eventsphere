@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader2, ExternalLink, Check, AlertCircle } from "lucide-react";
 import { VENDOR_CATEGORIES } from "@/lib/categories";
+import PhotoManager from "./PhotoManager";
 
 type Vendor = {
   id: string;
@@ -43,7 +44,7 @@ export default function VendorCabinet() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [photosText, setPhotosText] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
 
   // Запит відокремлений від застосування стану, щоб ефект не викликав
   // setState синхронно (той самий підхід, що в /dashboard).
@@ -68,7 +69,7 @@ export default function VendorCabinet() {
         if (!alive) return;
         if (res.vendor) {
           setVendor(res.vendor);
-          setPhotosText((res.vendor.photos ?? []).join("\n"));
+          setPhotos(res.vendor.photos ?? []);
         } else {
           setError(res.error);
         }
@@ -92,11 +93,6 @@ export default function VendorCabinet() {
     setError(null);
     setSaved(false);
 
-    const photos = photosText
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
     try {
       const res = await fetch("/api/vendors/me", {
         method: "PUT",
@@ -109,6 +105,7 @@ export default function VendorCabinet() {
         return;
       }
       setVendor(data.vendor);
+      setPhotos(data.vendor.photos ?? []);
       setSaved(true);
     } catch {
       setError("Немає зв'язку з сервером");
@@ -303,21 +300,14 @@ export default function VendorCabinet() {
           <div className="bg-[var(--dark-card)] border border-[var(--dark-border)] rounded-2xl p-6 space-y-5">
             <h2 className="text-white font-semibold">Фото і посилання</h2>
 
-            <div>
-              <label className={label}>Фото — по одному посиланню в рядок</label>
-              <textarea
-                className={`${input} min-h-[90px] resize-y font-mono text-xs`}
-                value={photosText}
-                onChange={(e) => {
-                  setPhotosText(e.target.value);
-                  setSaved(false);
-                }}
-                placeholder="https://..."
-              />
-              <p className="text-[var(--text-muted)] text-xs mt-1">
-                Перше фото стає обкладинкою картки. До 10 штук.
-              </p>
-            </div>
+            <PhotoManager
+              vendorId={vendor.id}
+              photos={photos}
+              onChange={(next) => {
+                setPhotos(next);
+                setSaved(false);
+              }}
+            />
 
             <div className="grid sm:grid-cols-3 gap-4">
               <div>

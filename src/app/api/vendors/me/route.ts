@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { isEventCategory } from "@/lib/categories";
+import { MAX_PHOTOS, isPhotoUrl } from "@/lib/photos";
 
 export const dynamic = "force-dynamic";
 
@@ -111,7 +112,6 @@ export async function POST(request: NextRequest) {
   }
 }
 
-const MAX_PHOTOS = 10;
 const PRICE_MAX = 10_000_000;
 
 /** Порожній рядок з форми означає «не вказано» -> null у БД. */
@@ -171,6 +171,7 @@ export async function PUT(request: NextRequest) {
     ? body.photos
         .filter((p): p is string => typeof p === "string" && p.trim().length > 0)
         .map((p) => p.trim())
+        .filter(isPhotoUrl)
         .slice(0, MAX_PHOTOS)
     : undefined;
 
