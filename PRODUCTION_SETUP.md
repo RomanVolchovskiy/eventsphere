@@ -31,8 +31,9 @@
 > - **актуальний** — `sobakahav-7468s-projects/eventsphere` → https://eventsphere-bay.vercel.app
 >   (Supabase + Blob). Локальний `.vercel/project.json` вказує саме на нього, CLI працює;
 > - **старий** — `rpmans-projects/eventsphere` → https://eventsphere-rpmans-projects.vercel.app
->   (стара база Neon). Поки не вимкнений, теж збирається з кожного push; рішення, що з ним
->   робити, ще не прийняте.
+>   (стара база Neon). Досі збирається з кожного push, але з 2026-12-09 усі його адреси
+>   віддають 307 на eventsphere-bay (`redirects()` у `next.config.ts`, умова за host).
+>   Видалити сам проєкт можна лише з акаунта rpman у дашборді Vercel.
 
 ---
 

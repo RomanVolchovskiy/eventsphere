@@ -110,8 +110,8 @@ src/lib/             auth, db, match (движок Smart Match), ratelimit, conv
 проєкту, тож `vercel env ls/add` і `vercel redeploy` працюють звідси. Змінні Supabase позначені
 як sensitive, тому `vercel env pull` їх не показує.
 
-З того ж `main` досі збирається й старий проєкт `rpmans-projects/eventsphere`
-(https://eventsphere-rpmans-projects.vercel.app, база Neon). Подробиці в
+З того ж `main` досі збирається й старий проєкт `rpmans-projects/eventsphere`, але його
+адреси перенаправляють на eventsphere-bay (`redirects()` у `next.config.ts`). Подробиці в
 [PRODUCTION_SETUP.md](PRODUCTION_SETUP.md).
 
 ## Перевірка змін
