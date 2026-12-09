@@ -1,7 +1,7 @@
 # 🚀 EventSphere — Стан продакшну та запуску
 
-> Оновлено: 2026-07-29
-> Стан: **сайт живий і відкритий для користувачів** ✅ · БД + авторизація працюють · бронювання у режимі вільного доступу (без оплати)
+> Оновлено: 2026-12-09
+> Стан: **сайт живий і відкритий для користувачів** ✅ · БД (Supabase) + авторизація працюють · бронювання у режимі вільного доступу (без оплати)
 
 ---
 
@@ -10,24 +10,29 @@
 | Що | Значення |
 |----|----------|
 | **GitHub репо** | `RomanVolchovskiy/eventsphere` (гілка `main`, public) |
-| **Vercel команда / проєкт** | `rpman's projects` / `eventsphere` |
-| **Прод-URL** | https://eventsphere-rpmans-projects.vercel.app |
+| **Vercel команда / проєкт** | `sobakahav-7468s-projects` / `eventsphere` (акаунт на gmail) |
+| **Прод-URL** | https://eventsphere-bay.vercel.app |
 | **Автодеплой** | ✅ кожен `git push` у `main` автоматично збирає й публікує |
-| **База даних (Neon + Prisma)** | 🟢 працює — перевірено реєстрацією й сторінкою виконавця |
+| **База даних (Supabase + Prisma)** | 🟢 інтеграція Supabase у Vercel (`POSTGRES_URL`); дані перенесено з Neon 2026-12-09, каталог показує виконавців |
+| **Фото виконавців (Vercel Blob)** | 🟢 сховище `eventsphere-blob` підключене до Production і Preview (`BLOB_READ_WRITE_TOKEN`) |
 | **Каталог `/catalog`** | 🟢 читає виконавців з БД, фільтр за категоріями працює (виправлено 2026-08-04) |
 | **Smart Match** | 🟢 підбирає з БД; движок у `src/lib/match.ts`, rate limit 30/10хв за IP (виправлено 2026-08-04) |
 | **Планувальник `/planner`** | 🟢 показує заходи авторизованого користувача з БД (виправлено 2026-08-04) |
 | **`/daily`** | 🚧 демо — заклади захардкоджені, відповідників у схемі немає; на сторінці є банер про це |
 | **Авторизація (email)** | 🟢 реєстрація і вхід перевірені на проді 2026-07-29 |
-| **Авторизація (Google)** | 🟢 працює — перевірено живим входом 2026-07-30 |
+| **Авторизація (Google)** | 🟢 ключі виставлено 2026-12-09; Google приймає `client_id` і `redirect_uri` — підтвердити живим входом |
 | **Бронювання** | 🟢 режим вільного доступу — підтверджується одразу, без оплати |
 | **Платежі (Stripe)** | ⏸️ вимкнені (Stripe не працює для UA — див. нижче) |
 
 **Висновок:** сайт уже публічно доступний. Користувачі можуть реєструватися (email/Google),
 переглядати каталог і **бронювати безкоштовно**. Запускати `vercel deploy` вручну НЕ треба.
 
-> ⚠️ Локальний `.vercel/project.json` вказує на старий проєкт (інша команда). Це не заважає,
-> бо деплой іде через GitHub-інтеграцію, а не з локальної машини.
+> ℹ️ **Є два Vercel-проєкти**, обидва автодеплояться з того самого `main`:
+> - **актуальний** — `sobakahav-7468s-projects/eventsphere` → https://eventsphere-bay.vercel.app
+>   (Supabase + Blob). Локальний `.vercel/project.json` вказує саме на нього, CLI працює;
+> - **старий** — `rpmans-projects/eventsphere` → https://eventsphere-rpmans-projects.vercel.app
+>   (стара база Neon). Поки не вимкнений, теж збирається з кожного push; рішення, що з ним
+>   робити, ще не прийняте.
 
 ---
 
@@ -35,9 +40,11 @@
 
 Раніше ці кроки були в планах — зараз вони **виконані й перевірені**:
 
-- **env-змінні у Vercel** виставлені: `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`,
-  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
-- **БД (Neon)** підключена через Vercel → Storage.
+- **env-змінні у Vercel** виставлені: `POSTGRES_URL` (+ інші від інтеграції Supabase),
+  `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+  `BLOB_READ_WRITE_TOKEN`.
+- **БД (Supabase)** підключена через Vercel → Storage → Supabase. Вісім користувачів і п'ять
+  виконавців перенесено зі старої бази Neon 2026-12-09 (інші таблиці там були порожні).
 - **Авторизація email** — реєстрація і вхід перевірені на живому сайті.
 
 Перевірити самостійно: відкрити сайт → `/register` → зареєструватися новою поштою.
@@ -125,8 +132,9 @@ Stripe для UA-юрособи не підходить. Реальні шлях
   Картки каталогу від цього не залежать: `Vendor` посилається на `User`, а не на пароль.
 - [x] `.env*` не комітиться (вже в `.gitignore`)
 - [x] HTTPS активний (Vercel автоматично)
-- [x] ✅ **Старий секрет Google (`…9G8U`) видалено** (2026-08-04) — лишився один робочий;
-  перевірено живим входом через Google після видалення
+- [x] ✅ **Старий секрет Google (`…9G8U`) видалено** (2026-08-04)
+- [ ] **Два секрети Google** (з 2026-12-09): старий (`…AfMK`) — у проєкті rpmans, новий — у
+  проєкті bay. Коли старий Vercel-проєкт вимкнуть, старий секрет видалити в Google Cloud
 - [ ] При вмиканні платежів — Live-ключі, не Test
 
 ---
@@ -151,8 +159,12 @@ Stripe для UA-юрособи не підходить. Реальні шлях
 | Publishing status | `In production` — заходити можуть усі, верифікація не потрібна |
 | Client ID | `299144292043-33a5b4f180ibvet0ga0kliu1uli3hqo5.apps.googleusercontent.com` |
 
-Прописані адреси — **обидві пари обов'язкові**:
-- origins: `https://eventsphere-rpmans-projects.vercel.app` + `http://localhost:3000`
+Клієнт належить акаунту **sobakahav@gmail.com** — з іншого акаунта (наприклад, коледжського)
+проєкт `eventsphere-498808` не відкривається.
+
+Прописані адреси (додано 2026-12-09 для bay):
+- origins: `https://eventsphere-bay.vercel.app`, `https://eventsphere-rpmans-projects.vercel.app`,
+  `http://localhost:3000`
 - redirect URIs: ті самі, з хвостом `/api/auth/callback/google`
 
 Секрет у консолі видно **лише в момент створення**. Якщо його немає під рукою — не шукайте,
@@ -177,19 +189,19 @@ curl -s -i "https://accounts.google.com/o/oauth2/v2/auth?client_id=<CLIENT_ID>&r
 
 **Причина:** у Vercel `NEXTAUTH_URL` = `http://localhost:3000`. NextAuth будує з неї адресу
 повернення й віддає Google саме її, тож Google слухняно відправляє користувача на його ж
-комп'ютер. Правильне значення — `https://eventsphere-rpmans-projects.vercel.app` (без `/`
-у кінці). Траплялось 2026-08-04: значення злетіло на localhost під час редагування сусідніх
-змінних, і Google-вхід зламався, хоча ключі були правильні.
+комп'ютер. Правильне значення — `https://eventsphere-bay.vercel.app` (без `/` у кінці).
+Траплялось двічі: 2026-08-04 на старому проєкті (значення злетіло на localhost під час
+редагування сусідніх змінних) і на новому проєкті bay, де до 2026-12-09 стояв localhost.
 
 **Перевірка збоку, без входу в акаунт** — покаже, куди прод просить Google повернути:
 ```bash
-U=https://eventsphere-rpmans-projects.vercel.app
+U=https://eventsphere-bay.vercel.app
 J=$(mktemp); TOK=$(curl -s -c "$J" "$U/api/auth/csrf" | sed -E 's/.*"csrfToken":"([^"]+)".*/\1/')
 curl -s -b "$J" -o /dev/null -D - -X POST "$U/api/auth/signin/google" \
   --data-urlencode "csrfToken=$TOK" --data-urlencode "callbackUrl=$U/" \
   | grep -i ^location | grep -oE 'redirect_uri=[^&]+'
 ```
-Має вивести `redirect_uri=https%3A%2F%2Feventsphere-rpmans-projects...`, а не `localhost`.
+Має вивести `redirect_uri=https%3A%2F%2Feventsphere-bay.vercel.app...`, а не `localhost`.
 
 > Вхід поштою від цієї змінної **не залежить** — тому «пошта працює, Google ні» вказує саме сюди.
 
@@ -197,9 +209,23 @@ curl -s -b "$J" -o /dev/null -D - -X POST "$U/api/auth/signin/google" \
 
 ## ⚙️ Технічна примітка: БД і rate limiting
 
-Єдине джерело істини для БД — **Prisma + Neon** (`DATABASE_URL`). Supabase-клієнт
-(`src/lib/supabase.ts`) прибрано разом із залежністю `@supabase/supabase-js`, щоб не
-тримати два паралельні шляхи до даних.
+Доступ до БД — лише через **Prisma** (`getDb()` у `src/lib/db.ts`); Supabase тут просто
+Postgres, клієнта `@supabase/supabase-js` у проєкті немає. `getDb()` бере `POSTGRES_URL`
+(інтеграція Supabase), а якщо її немає — `DATABASE_URL`, і дописує `uselibpqcompat=true`,
+щоб `sslmode=require` працював без суворої перевірки сертифіката.
+
+**Міграції й seed читають лише `DATABASE_URL`** (`prisma.config.ts`, `prisma/seed.ts`). Щоб
+застосувати їх до Supabase, підставте в `DATABASE_URL` рядок підключення до Supabase (краще
+прямий, без пулера — `POSTGRES_URL_NON_POOLING`). Змінні Supabase у Vercel позначені як
+sensitive, `vercel env pull` їх не віддає — беріть рядок у Supabase Dashboard.
+
+**SQL-консоль Vercel** (Storage → база → Query) просить код автентифікатора і виконує **одну**
+команду за раз: скрипт `BEGIN; …; COMMIT;` падає з «cannot insert multiple commands into a
+prepared statement». Кілька вставок об'єднуйте в одну команду через `WITH … INSERT`. Для запису
+треба вимкнути перемикач «Read only», а після — увімкнути назад.
+
+Фото виконавців вантажаться напряму в **Vercel Blob** (`src/app/api/vendors/me/photos/route.ts`,
+`src/app/vendor/PhotoManager.tsx`); без `BLOB_READ_WRITE_TOKEN` маршрут повертає помилку.
 
 Rate limiting (`src/lib/ratelimit.ts`) працює на **Upstash Redis**: лічильники спільні для всіх
 інстансів Vercel, тож ліміт не множиться на кількість холодних стартів. Ліміти: реєстрація —
@@ -217,10 +243,11 @@ Rate limiting (`src/lib/ratelimit.ts`) працює на **Upstash Redis**: лі
 
 | Сервіс | URL |
 |--------|-----|
-| Vercel (проєкт) | https://vercel.com/rpmans-projects/eventsphere |
-| Vercel env vars | https://vercel.com/rpmans-projects/eventsphere/settings/environment-variables |
-| Прод-сайт | https://eventsphere-rpmans-projects.vercel.app |
-| Neon Database | https://console.neon.tech |
+| Vercel (проєкт) | https://vercel.com/sobakahav-7468s-projects/eventsphere |
+| Vercel env vars | https://vercel.com/sobakahav-7468s-projects/eventsphere/settings/environment-variables |
+| Прод-сайт | https://eventsphere-bay.vercel.app |
+| Supabase | https://supabase.com/dashboard (або Vercel → Storage → `supabase-bole-desert`) |
+| Старий проєкт (Neon) | https://vercel.com/rpmans-projects/eventsphere |
 | Google Cloud | https://console.cloud.google.com |
 
 ---
@@ -229,7 +256,8 @@ Rate limiting (`src/lib/ratelimit.ts`) працює на **Upstash Redis**: лі
 
 | Симптом | Причина / рішення |
 |---------|-------------------|
-| Реєстрація/каталог падає | Перевірити `DATABASE_URL` і зробити Redeploy |
+| Реєстрація/каталог падає | Перевірити `POSTGRES_URL` (інтеграція Supabase) і зробити Redeploy |
+| Завантаження фото падає | Немає `BLOB_READ_WRITE_TOKEN` — підключити Blob-сховище до середовища → Redeploy |
 | `Configuration` error на логіні | `NEXTAUTH_SECRET` / `NEXTAUTH_URL` не збігається з доменом |
 | `redirect_uri_mismatch` (Google) | Redirect URI у Google ≠ домен сайту (має точно збігатися) |
 | **Після Google-дозволу браузер кидає `ERR_FAILED` на `localhost:3000`** | `NEXTAUTH_URL` у Vercel вказує на localhost — виправити на прод-домен → Redeploy (див. розділ про `NEXTAUTH_URL`) |

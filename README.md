@@ -4,7 +4,7 @@
 підбір під бюджет (Smart Match), бронювання, чат із виконавцем і планувальник заходу
 (завдання, гості, таймлайн).
 
-- **Прод:** https://eventsphere-rpmans-projects.vercel.app
+- **Прод:** https://eventsphere-bay.vercel.app (Vercel-проєкт `sobakahav-7468s-projects/eventsphere`)
 - **Репозиторій:** `RomanVolchovskiy/eventsphere`, гілка `main` (кожен push у неї автоматично деплоїться)
 - **Стан продакшну, секрети, OAuth, платежі:** [PRODUCTION_SETUP.md](PRODUCTION_SETUP.md)
 
@@ -14,11 +14,12 @@
 |-----|---------------------|
 | Фреймворк | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
 | Стилі | Tailwind CSS 4 + власні стилі в `src/app/globals.css` |
-| БД | PostgreSQL (Neon) через Prisma 7 з `@prisma/adapter-pg` |
+| БД | PostgreSQL (Supabase, інтеграція Vercel) через Prisma 7 з `@prisma/adapter-pg` |
 | Авторизація | NextAuth 4: email + пароль (bcrypt) і Google OAuth |
+| Файли | Vercel Blob: фото виконавців |
 | Rate limiting | Upstash Redis; без нього працює запасний лімітер у пам'яті |
 | Платежі | Stripe, **зараз вимкнено**: Stripe не працює з українськими акаунтами |
-| Хостинг | Vercel, команда `rpman's projects` |
+| Хостинг | Vercel, команда `sobakahav-7468s-projects` |
 
 > ⚠️ Next.js 16 має несумісні зміни відносно старіших версій. Перед тим як змінювати
 > маршрутизацію, кешування чи middleware, читайте документацію в `node_modules/next/dist/docs/`
@@ -34,18 +35,20 @@ cp .env.production.example .env   # і заповнити значення (ди
 npm run dev          # http://localhost:3000
 ```
 
-> 🛑 **Локальний `.env` зараз вказує на ПРОДАКШН-базу.** Усе, що ви створюєте чи видаляєте
-> в dev-режимі, відбувається на живих даних. Для експериментів створіть окрему гілку бази
-> в Neon і підставте її `DATABASE_URL`.
+> ℹ️ **Локальний `.env` вказує на стару базу Neon, а не на прод.** Прод працює на Supabase.
+> Якщо підставите локально `POSTGRES_URL` від Supabase, dev-сервер працюватиме з живими
+> даними: усе, що створите чи видалите, з'явиться на сайті.
 
 ### Змінні середовища
 
 | Змінна | Обов'язкова | Призначення |
 |--------|:-----------:|-------------|
-| `DATABASE_URL` | так | Рядок підключення до Postgres (Neon) |
+| `POSTGRES_URL` | на проді | Рядок підключення до Supabase. Ставить інтеграція Vercel; `getDb()` бере її першою |
+| `DATABASE_URL` | локально, для міграцій і seed | Рядок підключення до Postgres. Запасний для `getDb()` і єдиний для `prisma migrate` / `prisma/seed.ts` |
 | `NEXTAUTH_URL` | так | Базова адреса сайту без `/` у кінці. Локально `http://localhost:3000` |
 | `NEXTAUTH_SECRET` | так | Згенерувати: `openssl rand -hex 32` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | для входу через Google | OAuth-клієнт з Google Cloud |
+| `BLOB_READ_WRITE_TOKEN` | для завантаження фото | Токен сховища Vercel Blob |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | ні | Спільний rate limiter. Підходить і пара `KV_REST_API_URL` / `KV_REST_API_TOKEN` з інтеграції Vercel |
 | `NEXT_PUBLIC_PAYMENTS_ENABLED` | ні | `true` вмикає Stripe Checkout. Без неї бронювання безкоштовні |
 | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | лише з платежами | Ключі Stripe |
@@ -55,7 +58,7 @@ npm run dev          # http://localhost:3000
 ### База даних
 
 ```bash
-npx prisma migrate dev       # застосувати міграції до бази з DATABASE_URL (локально / dev-гілка)
+npx prisma migrate dev       # застосувати міграції до бази з DATABASE_URL (локально)
 npx prisma migrate deploy    # те саме для продакшну, без генерації нових міграцій
 npx tsx prisma/seed.ts       # демо-виконавці для каталогу (tsx не в залежностях, npx його завантажить)
 npx prisma studio            # переглянути дані в браузері
@@ -103,9 +106,13 @@ src/lib/             auth, db, match (движок Smart Match), ratelimit, conv
 ## Деплой
 
 Деплой іде через GitHub-інтеграцію Vercel: push у `main` збирає й публікує прод. Запускати
-`vercel deploy` вручну не потрібно. Локальна папка `.vercel/` прив'язана до старого проєкту
-з іншого акаунта, тому CLI-команди `vercel env` / `vercel redeploy` звідси не працюють.
-Змінні й редеплой робіть через дашборд Vercel.
+`vercel deploy` вручну не потрібно. Локальна папка `.vercel/` прив'язана до актуального
+проєкту, тож `vercel env ls/add` і `vercel redeploy` працюють звідси. Змінні Supabase позначені
+як sensitive, тому `vercel env pull` їх не показує.
+
+З того ж `main` досі збирається й старий проєкт `rpmans-projects/eventsphere`
+(https://eventsphere-rpmans-projects.vercel.app, база Neon). Подробиці в
+[PRODUCTION_SETUP.md](PRODUCTION_SETUP.md).
 
 ## Перевірка змін
 
