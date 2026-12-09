@@ -14,6 +14,19 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
+  // Старий Vercel-проєкт (rpmans-projects, база Neon) теж збирається з main.
+  // Щоб ніхто не реєструвався у застарілій базі, усі його адреси ведуть на актуальний сайт.
+  // 307 (не permanent), щоб рішення можна було відкотити без кешованих браузерами редиректів.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(.*)rpmans-projects\\.vercel\\.app" }],
+        destination: "https://eventsphere-bay.vercel.app/:path*",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
