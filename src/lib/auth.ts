@@ -115,8 +115,10 @@ export const authOptions: NextAuthOptions = {
         token.role = dbUser.role;
       }
 
-      // Credentials sign-in
-      if (user) {
+      // Credentials sign-in. При вході через Google `user` теж заповнений, але його id —
+      // це Google `sub`, а не id з нашої БД, тож тут його брати не можна: інакше вище
+      // знайдений dbUser.id перезапишеться, і /api/users/me віддасть 404.
+      if (user && account?.provider !== "google") {
         token.id = user.id;
         token.role = user.role ?? "CLIENT";
       }
